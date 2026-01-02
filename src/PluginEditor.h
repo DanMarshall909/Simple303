@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include <array>
 
 class Simple303Editor : public juce::AudioProcessorEditor,
                         private juce::Slider::Listener,
@@ -20,32 +21,26 @@ private:
     // UI Components
     juce::ComboBox waveformBox;
     juce::ToggleButton slideToggleButton;
-    juce::Slider pulseWidthSlider;
-    juce::Slider filterCutoffSlider;
-    juce::Slider filterResonanceSlider;
-    juce::Slider attackSlider;
-    juce::Slider releaseSlider;
-    juce::Slider filterEnvAmountSlider;
-    juce::Slider slideTimeSlider;
+    std::array<juce::Slider, 7> sliders;
+    std::array<juce::Label, 7> dialLabels;
 
     // Labels
     juce::Label waveformLabel;
     juce::Label slideToggleLabel;
-    juce::Label pulseWidthLabel;
-    juce::Label filterCutoffLabel;
-    juce::Label filterResonanceLabel;
-    juce::Label attackLabel;
-    juce::Label releaseLabel;
-    juce::Label filterEnvAmountLabel;
-    juce::Label slideTimeLabel;
     juce::Label titleLabel;
+
+    // Slider metadata
+    struct SliderInfo {
+        float minVal, maxVal, defaultVal, skewMidPoint;
+        const char* name;
+    };
+    std::array<SliderInfo, 7> sliderInfo;
 
     void sliderValueChanged(juce::Slider* slider) override;
     void comboBoxChanged(juce::ComboBox* comboBox) override;
     void buttonClicked(juce::Button* button) override;
 
-    void setupSlider(juce::Slider& slider, float min, float max, float defaultValue,
-                     juce::Label& label, const juce::String& labelText);
+    void initializeSliders();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Simple303Editor)
 };
