@@ -1,7 +1,14 @@
 #include "PluginEditor.h"
 
 Simple303Editor::Simple303Editor(Simple303Processor& p)
-    : AudioProcessorEditor(&p), processorRef(p)
+    : AudioProcessorEditor(&p), processorRef(p),
+      pulseWidthDial("Pulse Width", 0.1f, 0.9f, 0.5f, 0.5f),
+      filterCutoffDial("Filter Cutoff", 100.0f, 15000.0f, 1000.0f, 2000.0f),
+      resonanceDial("Resonance", 0.0f, 1.0f, 0.7f, 0.5f),
+      attackDial("Attack (ms)", 1.0f, 100.0f, 5.0f, 10.0f),
+      releaseDial("Release (ms)", 1.0f, 1000.0f, 100.0f, 100.0f),
+      filterEnvAmountDial("Filter Env Amount", 0.0f, 1.0f, 1.0f, 0.5f),
+      slideDial("Slide (ms)", 0.0f, 500.0f, 60.0f, 100.0f)
 {
     setSize(800, 550);
 
@@ -30,18 +37,29 @@ Simple303Editor::Simple303Editor(Simple303Processor& p)
     slideToggleLabel.setText("Slide Enable", juce::dontSendNotification);
     slideToggleLabel.attachToComponent(&slideToggleButton, true);
 
-    // Initialize all sliders
-    initializeSliders();
-
-    // Initialize slider values from parameters
+    // Set up rotary dials
     auto params = processorRef.getParameters();
+
+    pulseWidthDial.setParameterIndex(1);
+    filterCutoffDial.setParameterIndex(2);
+    resonanceDial.setParameterIndex(3);
+    attackDial.setParameterIndex(4);
+    releaseDial.setParameterIndex(5);
+    filterEnvAmountDial.setParameterIndex(6);
+    slideDial.setParameterIndex(7);
+
+    attachDialToParam(pulseWidthDial);
+    attachDialToParam(filterCutoffDial);
+    attachDialToParam(resonanceDial);
+    attachDialToParam(attackDial);
+    attachDialToParam(releaseDial);
+    attachDialToParam(filterEnvAmountDial);
+    attachDialToParam(slideDial);
+
+    // Initialize values from parameters
     if (params.size() >= 9)
     {
         waveformBox.setSelectedId(dynamic_cast<juce::AudioParameterInt*>(params[0])->get() + 1);
-        for (size_t i = 0; i < sliders.size(); ++i)
-        {
-            sliders[i].setValue(dynamic_cast<juce::AudioParameterFloat*>(params[i + 1])->get());
-        }
         slideToggleButton.setToggleState(dynamic_cast<juce::AudioParameterBool*>(params[8])->get(),
                                          juce::dontSendNotification);
     }
@@ -49,48 +67,6 @@ Simple303Editor::Simple303Editor(Simple303Processor& p)
 
 Simple303Editor::~Simple303Editor()
 {
-}
-
-void Simple303Editor::initializeSliders()
-{
-    sliderInfo = {{
-        {0.1f, 0.9f, 0.5f, 0.5f, "Pulse Width"},
-        {100.0f, 15000.0f, 1000.0f, 2000.0f, "Filter Cutoff"},
-        {0.0f, 1.0f, 0.7f, 0.5f, "Resonance"},
-        {1.0f, 100.0f, 5.0f, 10.0f, "Attack (ms)"},
-        {1.0f, 1000.0f, 100.0f, 100.0f, "Release (ms)"},
-        {0.0f, 1.0f, 1.0f, 0.5f, "Filter Env Amount"},
-        {0.0f, 500.0f, 60.0f, 100.0f, "Slide (ms)"},
-    }};
-
-    for (size_t i = 0; i < sliders.size(); ++i)
-    {
-        auto& slider = sliders[i];
-        auto& label = dialLabels[i];
-        auto& info = sliderInfo[i];
-
-        // Configure slider
-        slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setRange(info.minVal, info.maxVal);
-        slider.setValue(info.defaultVal);
-        slider.addListener(this);
-        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 45, 15);
-
-        // Style the slider
-        slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colours::orange);
-        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colours::darkgrey);
-        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colours::white);
-        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colours::darkgrey);
-        slider.setColour(juce::Slider::thumbColourId, juce::Colours::orange);
-
-        slider.setSkewFactorFromMidPoint(info.skewMidPoint);
-
-        addAndMakeVisible(slider);
-
-        // Configure label
-        label.setText(info.name, juce::dontSendNotification);
-        label.attachToComponent(&slider, false);
-    }
 }
 
 void Simple303Editor::paint(juce::Graphics& g)
@@ -120,38 +96,31 @@ void Simple303Editor::resized()
     // Dial grid layout (3 columns x 3 rows)
     auto gridBounds = bounds.withTrimmedLeft(20).withTrimmedRight(20);
 
-    int sliderIndex = 0;
-    for (int row = 0; row < 3 && sliderIndex < static_cast<int>(sliders.size()); ++row)
-    {
-        auto dialSize = 70;
-        auto rowBounds = gridBounds.removeFromTop(dialSize + 40);
+    auto dialSize = 70;
 
-        for (int col = 0; col < 3 && sliderIndex < static_cast<int>(sliders.size()); ++col)
-        {
-            sliders[sliderIndex].setBounds(rowBounds.removeFromLeft(dialSize));
+    // Row 1
+    auto row1 = gridBounds.removeFromTop(dialSize + 40);
+    pulseWidthDial.setBounds(row1.removeFromLeft(dialSize));
+    row1.removeFromLeft(margin);
+    filterCutoffDial.setBounds(row1.removeFromLeft(dialSize));
+    row1.removeFromLeft(margin);
+    resonanceDial.setBounds(row1.removeFromLeft(dialSize));
 
-            if (col < 2)
-                rowBounds.removeFromLeft(margin);
+    gridBounds.removeFromTop(margin);
 
-            ++sliderIndex;
-        }
+    // Row 2
+    auto row2 = gridBounds.removeFromTop(dialSize + 40);
+    attackDial.setBounds(row2.removeFromLeft(dialSize));
+    row2.removeFromLeft(margin);
+    releaseDial.setBounds(row2.removeFromLeft(dialSize));
+    row2.removeFromLeft(margin);
+    filterEnvAmountDial.setBounds(row2.removeFromLeft(dialSize));
 
-        gridBounds.removeFromTop(margin);
-    }
-}
+    gridBounds.removeFromTop(margin);
 
-void Simple303Editor::sliderValueChanged(juce::Slider* slider)
-{
-    auto params = processorRef.getParameters();
-
-    for (size_t i = 0; i < sliders.size(); ++i)
-    {
-        if (slider == &sliders[i])
-        {
-            dynamic_cast<juce::AudioParameterFloat*>(params[i + 1])->setValueNotifyingHost(slider->getValue());
-            return;
-        }
-    }
+    // Row 3
+    auto row3 = gridBounds.removeFromTop(dialSize + 40);
+    slideDial.setBounds(row3.removeFromLeft(dialSize));
 }
 
 void Simple303Editor::comboBoxChanged(juce::ComboBox* comboBox)
@@ -175,4 +144,22 @@ void Simple303Editor::buttonClicked(juce::Button* button)
         dynamic_cast<juce::AudioParameterBool*>(params[8])
             ->setValueNotifyingHost(slideToggleButton.getToggleState());
     }
+}
+
+void Simple303Editor::attachDialToParam(RotaryDial& dial)
+{
+    auto paramIndex = dial.getParameterIndex();
+    auto params = processorRef.getParameters();
+    if (paramIndex < 0 || paramIndex >= params.size())
+        return;
+
+    if (auto* floatParam = dynamic_cast<juce::AudioParameterFloat*>(params[paramIndex]))
+    {
+        dial.onValueChange = [floatParam](float value) {
+            floatParam->setValueNotifyingHost(value);
+        };
+        dial.getSlider().setValue(floatParam->get());
+    }
+
+    addAndMakeVisible(dial);
 }
