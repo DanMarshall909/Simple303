@@ -93,6 +93,8 @@ void Simple303Editor::resized()
 
     auto margin = 10;
     auto dialSize = 70;
+    auto labelHeight = 15;
+    auto cellHeight = dialSize + labelHeight + margin;
 
     // Control section at top: Waveform and Slide Toggle
     auto controlRow = bounds.removeFromTop(60);
@@ -102,32 +104,50 @@ void Simple303Editor::resized()
 
     bounds.removeFromTop(margin);
 
-    // Dial grid layout (3 columns x 3 rows)
+    // Dial grid layout (3 columns x 3 rows) with labels above
     auto gridBounds = bounds.withTrimmedLeft(20).withTrimmedRight(20);
 
     // Row 1: Pulse Width, Filter Cutoff, Filter Resonance
-    auto row1 = gridBounds.removeFromTop(dialSize + 40);
-    pulseWidthSlider.setBounds(row1.removeFromLeft(dialSize));
+    auto row1 = gridBounds.removeFromTop(cellHeight);
+    auto col1 = row1.removeFromLeft(dialSize);
+    pulseWidthLabel.setBounds(col1.removeFromTop(labelHeight));
+    pulseWidthSlider.setBounds(col1);
     row1.removeFromLeft(margin);
-    filterCutoffSlider.setBounds(row1.removeFromLeft(dialSize));
+
+    auto col2 = row1.removeFromLeft(dialSize);
+    filterCutoffLabel.setBounds(col2.removeFromTop(labelHeight));
+    filterCutoffSlider.setBounds(col2);
     row1.removeFromLeft(margin);
-    filterResonanceSlider.setBounds(row1.removeFromLeft(dialSize));
+
+    auto col3 = row1.removeFromLeft(dialSize);
+    filterResonanceLabel.setBounds(col3.removeFromTop(labelHeight));
+    filterResonanceSlider.setBounds(col3);
 
     gridBounds.removeFromTop(margin);
 
     // Row 2: Attack, Release, Filter Envelope Amount
-    auto row2 = gridBounds.removeFromTop(dialSize + 40);
-    attackSlider.setBounds(row2.removeFromLeft(dialSize));
+    auto row2 = gridBounds.removeFromTop(cellHeight);
+    auto col4 = row2.removeFromLeft(dialSize);
+    attackLabel.setBounds(col4.removeFromTop(labelHeight));
+    attackSlider.setBounds(col4);
     row2.removeFromLeft(margin);
-    releaseSlider.setBounds(row2.removeFromLeft(dialSize));
+
+    auto col5 = row2.removeFromLeft(dialSize);
+    releaseLabel.setBounds(col5.removeFromTop(labelHeight));
+    releaseSlider.setBounds(col5);
     row2.removeFromLeft(margin);
-    filterEnvAmountSlider.setBounds(row2.removeFromLeft(dialSize));
+
+    auto col6 = row2.removeFromLeft(dialSize);
+    filterEnvAmountLabel.setBounds(col6.removeFromTop(labelHeight));
+    filterEnvAmountSlider.setBounds(col6);
 
     gridBounds.removeFromTop(margin);
 
     // Row 3: Slide Time
-    auto row3 = gridBounds.removeFromTop(dialSize + 40);
-    slideTimeSlider.setBounds(row3.removeFromLeft(dialSize));
+    auto row3 = gridBounds.removeFromTop(cellHeight);
+    auto col7 = row3.removeFromLeft(dialSize);
+    slideTimeLabel.setBounds(col7.removeFromTop(labelHeight));
+    slideTimeSlider.setBounds(col7);
 }
 
 void Simple303Editor::sliderValueChanged(juce::Slider* slider)
@@ -174,8 +194,8 @@ void Simple303Editor::buttonClicked(juce::Button* button)
 }
 
 void Simple303Editor::setupSlider(juce::Slider& slider, float min, float max,
-                                   float defaultValue, juce::Label& label,
-                                   const juce::String& labelText)
+                                  float defaultValue, juce::Label& label,
+                                  const juce::String& labelText)
 {
     // Use rotary/radial dial style
     slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
@@ -193,6 +213,10 @@ void Simple303Editor::setupSlider(juce::Slider& slider, float min, float max,
 
     addAndMakeVisible(slider);
 
+    // Label above the control
     label.setText(labelText, juce::dontSendNotification);
-    label.attachToComponent(&slider, false);
+    label.setJustificationType(juce::Justification::centred);
+    label.setFont(juce::Font(10.0f));
+    label.setColour(juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible(label);
 }
