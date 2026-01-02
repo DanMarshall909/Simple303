@@ -1,0 +1,44 @@
+# Build directories
+build/
+cmake-build-*/
+.idea/
+.vscode/
+
+# Generated files
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.app
+*.vst3
+*.au
+*.component
+
+# macOS
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+
+# Windows
+.vs/
+*.vcxproj.user
+
+# JUCE
+juce/
+JUCE/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# IDE
+*.swp
+*.swo
+*~
+.clion_run_config_file
