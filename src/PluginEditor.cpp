@@ -108,7 +108,6 @@ void Simple303Editor::resized()
     titleLabel.setBounds(bounds.removeFromTop(50));
 
     auto margin = 10;
-    auto dialSize = 70;
 
     // Control section at top: Waveform and Slide Toggle
     auto controlRow = bounds.removeFromTop(60);
@@ -124,6 +123,7 @@ void Simple303Editor::resized()
     int sliderIndex = 0;
     for (int row = 0; row < 3 && sliderIndex < static_cast<int>(sliders.size()); ++row)
     {
+        auto dialSize = 70;
         auto rowBounds = gridBounds.removeFromTop(dialSize + 40);
 
         for (int col = 0; col < 3 && sliderIndex < static_cast<int>(sliders.size()); ++col)
